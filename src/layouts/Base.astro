@@ -1,6 +1,8 @@
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
+// Project themes: used by project pages, and by cards, tags and press kit sections elsewhere.
+import '../styles/themes';
 import { SITE, url } from '../site';
 
 interface Props {
@@ -61,6 +63,8 @@ const nav = [
         <span>© {new Date().getFullYear()} {SITE.name}</span>
         <span class="site-footer__links">
           {SITE.links.map((l) => <a href={l.url} rel="me">{l.label}</a>)}
+          <a href={`mailto:${SITE.email}`}>Email</a>
+          <a href={url('/press/')}>Press kit</a>
           <a href={url('/rss.xml')}>RSS</a>
         </span>
       </div>

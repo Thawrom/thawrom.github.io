@@ -1,0 +1,391 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { SITE, STATUS_LABEL, url } from '../../site';
+import { formatSize, pressFiles, publicFileSize } from '../../lib/press';
+
+const projects = await Promise.all(
+  (await getCollection('projects', (p) => p.data.presskit))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (p) => {
+      const d = p.data;
+      const { Content } = await render(p);
+      const zipSize = pressFiles(p.id).reduce((n, f) => n + f.size, 0);
+      const trailerSize = d.trailer ? publicFileSize(d.trailer.src) : undefined;
+      const art = [
+        d.logo && { label: 'Logo', img: d.logo },
+        { label: 'Cover art', img: d.cover },
+        { label: 'Banner art', img: d.banner },
+      ].filter((a) => !!a);
+      return { p, d, Content, zipSize, trailerSize, art };
+    }),
+);
+
+const dims = (img: { width: number; height: number; format: string }) =>
+  `${img.format.toUpperCase()}, ${img.width}×${img.height}`;
+---
+
+<Base title="Press kit" description={`Facts, art, screenshots and trailers for games by ${SITE.name}, and how to get in touch.`}>
+  <section class="wrap page-head">
+    <p class="eyebrow">Press kit</p>
+    <h1>For press, streamers and curators</h1>
+    <p class="lead">
+      Fact sheets, logos, key art, screenshots and trailers for each game, ready to download. If you need something
+      that isn't here, just ask.
+    </p>
+  </section>
+
+  <section class="wrap studio">
+    <div class="contact">
+      <p class="eyebrow">Contact</p>
+      <a class="contact__email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <p>For press, interviews, streaming and events.</p>
+    </div>
+    <dl class="factsheet">
+      <div>
+        <dt>Developer</dt>
+        <dd>{SITE.name}</dd>
+      </div>
+      <div>
+        <dt>Makes</dt>
+        <dd>{SITE.description.replace(/^Games by [^:]+:\s*/, '').replace(/^./, (c) => c.toUpperCase())}</dd>
+      </div>
+      <div>
+        <dt>Games</dt>
+        <dd>
+          {projects.map(({ p, d }, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={`#${p.id}`}>{d.title}</a>
+            </>
+          ))}
+        </dd>
+      </div>
+      <div>
+        <dt>Elsewhere</dt>
+        <dd>
+          {SITE.links.map((l, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={l.url}>{l.label}</a>
+            </>
+          ))}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  {
+    projects.map(({ p, d, Content, zipSize, trailerSize, art }) => (
+      <section id={p.id} class={`kit theme-${d.theme}`}>
+        <div class="wrap">
+          <header class="kit__head">
+            {d.logo ? (
+              <h2 class="kit__logo">
+                <Image src={d.logo} alt={d.title} width={320} />
+              </h2>
+            ) : (
+              <h2 class="kit__title">{d.title}</h2>
+            )}
+            <p class="kit__tagline">{d.tagline}</p>
+            <span class={`status status--${d.status}`}>{d.statusNote ?? STATUS_LABEL[d.status]}</span>
+          </header>
+
+          <div class="kit__downloads">
+            <a class="button button--primary" href={url(`/press/${p.id}.zip`)} download>
+              ↓ All images (.zip, {formatSize(zipSize)})
+            </a>
+            {d.trailer && (
+              <a class="button" href={url(d.trailer.src)} download>
+                ↓ Trailer (MP4{trailerSize ? `, ${formatSize(trailerSize)}` : ''})
+              </a>
+            )}
+            <a class="button" href={url(`/projects/${p.id}/`)}>
+              Game page
+            </a>
+          </div>
+
+          <div class="kit__layout">
+            <div>
+              <h3 class="kit__subhead">Description</h3>
+              <p class="kit__summary">{d.summary}</p>
+              <div class="prose">
+                <Content />
+              </div>
+            </div>
+            <aside>
+              <h3 class="kit__subhead">Fact sheet</h3>
+              <dl class="factsheet">
+                <div>
+                  <dt>Developer</dt>
+                  <dd>{SITE.name}</dd>
+                </div>
+                {d.facts.map((f) => (
+                  <div>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+                {d.links.length > 0 && (
+                  <div>
+                    <dt>Links</dt>
+                    <dd>
+                      <ul class="kit__links">
+                        {d.links.map((l) => (
+                          <li>
+                            <a href={l.url}>{l.label}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          </div>
+
+          <h3 class="kit__subhead">Logo and art</h3>
+          <ul class="kit__grid kit__grid--art">
+            {art.map((a) => (
+              <li>
+                <a href={a.img.src} target="_blank" rel="noopener" class={a.label === 'Logo' ? 'is-logo' : undefined}>
+                  <Image src={a.img} alt={`${d.title}: ${a.label.toLowerCase()}`} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 340px" />
+                </a>
+                <p>
+                  {a.label} <span>{dims(a.img)}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          {d.screenshots.length > 0 && (
+            <>
+              <h3 class="kit__subhead">Screenshots</h3>
+              <ul class="kit__grid">
+                {d.screenshots.map((s) => (
+                  <li>
+                    <a href={s.src.src} target="_blank" rel="noopener">
+                      <Image src={s.src} alt={s.alt} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 340px" />
+                    </a>
+                    <p>
+                      {s.alt} <span>{dims(s.src)}</span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p class="kit__note">Click any image for the full-size original.</p>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .page-head {
+    padding-block: 4.5rem 2.5rem;
+  }
+
+  .page-head h1 {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    max-width: 22ch;
+  }
+
+  .lead {
+    color: var(--muted);
+    max-width: 60ch;
+    font-size: 1.05rem;
+  }
+
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+    padding-bottom: 4rem;
+  }
+
+  .contact {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+
+  .contact__email {
+    display: inline-block;
+    font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.5rem;
+    word-break: break-all;
+  }
+
+  .contact p:last-child {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .factsheet {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .factsheet > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .factsheet dt {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.2em;
+  }
+
+  .factsheet dd {
+    margin: 0;
+  }
+
+  /* One band per game, in that game's theme */
+
+  .kit {
+    background: var(--bg);
+    color: var(--fg);
+    padding-block: 4rem;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 0;
+  }
+
+  .kit__head {
+    margin-bottom: 1.75rem;
+  }
+
+  .kit__logo {
+    margin: 0 0 0.75rem;
+  }
+
+  .kit__logo img {
+    width: min(280px, 60vw);
+  }
+
+  .kit__title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--title-color, var(--fg));
+    text-shadow: var(--title-shadow, none);
+    margin-bottom: 0.3em;
+  }
+
+  .kit__tagline {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--tagline-color, var(--fg));
+    font-style: var(--tagline-style, normal);
+    margin-bottom: 0.5rem;
+  }
+
+  .kit__downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .kit__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 3.5rem;
+    margin-top: 3rem;
+  }
+
+  .kit__subhead {
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 1rem;
+  }
+
+  .kit__layout + .kit__subhead,
+  .kit__grid + .kit__subhead {
+    margin-top: 3rem;
+  }
+
+  .kit__summary {
+    font-weight: 500;
+    font-size: 1.05rem;
+  }
+
+  .kit__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .kit__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem 0.9rem;
+  }
+
+  .kit__grid a {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--radius) * 0.6);
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .kit__grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .kit__grid a:hover img {
+    transform: scale(1.04);
+  }
+
+  .kit__grid a.is-logo img {
+    object-fit: contain;
+    padding: 1rem;
+  }
+
+  .kit__grid p {
+    margin: 0.5rem 0 0;
+    font-size: 0.88rem;
+  }
+
+  .kit__grid p span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .kit__note {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 860px) {
+    .studio,
+    .kit__layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>

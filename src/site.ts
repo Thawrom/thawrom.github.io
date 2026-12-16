@@ -6,6 +6,8 @@ export const SITE = {
     'I make story-driven games: raising sims, visual novels and small, quiet, strange things. This is where they all live, finished or not.',
   // The "Now" line on the home page. Change it whenever what you're working on changes.
   now: 'Getting Hero Maker ready for its Steam release in February 2027.',
+  // Shown on the press kit page and in the footer.
+  email: 'thawromdev@gmail.com',
   links: [
     { label: 'itch.io', url: 'https://thawrom.itch.io' },
     { label: 'Steam', url: 'https://store.steampowered.com/app/5536770/Hero_Maker/' },

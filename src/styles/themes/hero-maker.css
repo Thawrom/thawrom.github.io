@@ -9,6 +9,8 @@
   --accent-fg: #1b1404;
   --font-display: 'Cinzel', Georgia, serif;
   --hero-focus: center 30%;
+  /* Its card on the home page and its section of the press kit */
+  --title-color: var(--accent);
   color-scheme: dark;
 }
 

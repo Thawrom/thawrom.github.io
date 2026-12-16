@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { formatDate, url } from '../../site';
 
@@ -11,15 +12,23 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const project = post.data.project ? await getEntry(post.data.project) : undefined;
+// The picture shown when the post is shared: its own cover, or its project's.
+const shareImage = post.data.cover ?? project?.data.cover;
+const og = shareImage ? await getImage({ src: shareImage, width: 1200, format: 'jpg' }) : undefined;
 ---
 
-<Base title={post.data.title} description={post.data.summary}>
+<Base title={post.data.title} description={post.data.summary} image={og?.src}>
   <article class="wrap post">
     <p class="eyebrow">
       <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-      {project && <> · <a href={url(`/projects/${project.id}/`)}>{project.data.title}</a></>}
+      {project && <a class={`tag theme-${project.data.theme}`} href={url(`/projects/${project.id}/`)}>{project.data.title}</a>}
     </p>
     <h1>{post.data.title}</h1>
+    {
+      post.data.cover && (
+        <Image class="post__cover" src={post.data.cover} alt={post.data.coverAlt} widths={[720, 1440]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" />
+      )
+    }
     <div class="prose">
       <Content />
     </div>
@@ -32,13 +41,27 @@ const project = post.data.project ? await getEntry(post.data.project) : undefine
     padding-top: 4.5rem;
     max-width: 720px;
   }
+  .post .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .post .tag {
+    text-transform: none;
+  }
   .post h1 {
     font-size: clamp(1.8rem, 4vw, 2.5rem);
     margin-bottom: 1.5rem;
   }
-  .post .eyebrow a {
-    text-decoration: none;
-    color: var(--fg);
+  .post__cover {
+    width: 100%;
+    border-radius: var(--radius);
+    margin-bottom: 2rem;
+  }
+  .prose :global(img) {
+    border-radius: calc(var(--radius) * 0.6);
+    margin-block: 0.5rem;
   }
   .back {
     margin-top: 3rem;

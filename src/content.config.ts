@@ -15,6 +15,10 @@ const projects = defineCollection({
       status: z.enum(['released', 'coming-soon', 'demo', 'in-development', 'prototype', 'paused']),
       statusNote: z.string().optional(),
       order: z.number().default(100),
+      // Show this project in the big banner at the top of the home page (the first one marked wins).
+      featured: z.boolean().default(false),
+      // Give this project a section on the press kit page, /press/.
+      presskit: z.boolean().default(true),
       updated: z.coerce.date(),
       // Which look the project page uses: src/styles/themes/<theme>.css
       theme: z.string(),
@@ -26,7 +30,8 @@ const projects = defineCollection({
         .array(z.object({ label: z.string(), url: z.string().url(), primary: z.boolean().default(false) }))
         .default([]),
       facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
-      trailer: z.object({ src: z.string(), poster: z.string() }).optional(),
+      // preview: a short, silent clip that plays when someone hovers the project's card on the home page.
+      trailer: z.object({ src: z.string(), poster: z.string(), preview: z.string().optional() }).optional(),
       play: z
         .object({
           src: z.string(),
@@ -44,12 +49,17 @@ const projects = defineCollection({
 // collects its own history.
 const devlog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/devlog' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    summary: z.string(),
-    project: reference('projects').optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      summary: z.string(),
+      project: reference('projects').optional(),
+      // Optional picture for the top of the post and its thumbnail in lists.
+      // Without one, lists show the project's cover instead.
+      cover: image().optional(),
+      coverAlt: z.string().default(''),
+    }),
 });
 
 export const collections = { projects, devlog };

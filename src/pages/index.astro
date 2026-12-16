@@ -6,10 +6,49 @@ import PostList from '../components/PostList.astro';
 import { SITE, STATUS_LABEL, url } from '../site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.find((p) => p.data.featured);
 const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 5);
 ---
 
 <Base>
+  {
+    featured && (
+      <section class={`feature theme-${featured.data.theme}`}>
+        <Image class="feature__bg" src={featured.data.banner} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" />
+        <div class="wrap feature__inner">
+          <span class={`status status--${featured.data.status}`}>
+            {featured.data.statusNote ?? STATUS_LABEL[featured.data.status]}
+          </span>
+          {featured.data.logo ? (
+            <h2 class="feature__logo">
+              <Image src={featured.data.logo} alt={featured.data.title} width={440} loading="eager" />
+            </h2>
+          ) : (
+            <h2 class="feature__title">{featured.data.title}</h2>
+          )}
+          <p class="feature__tagline">{featured.data.tagline}</p>
+          <div class="feature__actions">
+            {featured.data.links
+              .filter((l) => l.primary)
+              .map((l) => (
+                <a class="button button--primary" href={l.url}>
+                  {l.label}
+                </a>
+              ))}
+            {featured.data.trailer && (
+              <a class="button" href={url(`/projects/${featured.id}/#trailer`)}>
+                ▶ Watch the trailer
+              </a>
+            )}
+            <a class="button" href={url(`/projects/${featured.id}/`)}>
+              About the game
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   <section class="wrap intro">
     <h1>{SITE.intro}</h1>
     <p class="now"><span class="eyebrow">Now</span> {SITE.now}</p>
@@ -21,18 +60,40 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
       {
         projects.map((p) => (
           <li>
-            <a class="project-card" href={url(`/projects/${p.id}/`)}>
+            <article class={`project-card theme-${p.data.theme}`}>
               <div class="project-card__media">
                 <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" />
+                {p.data.trailer?.preview && (
+                  <video
+                    class="project-card__preview"
+                    src={url(p.data.trailer.preview)}
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-hidden="true"
+                  />
+                )}
+                {p.data.play && (
+                  <a class="play-badge" href={url(`/projects/${p.id}/#play`)}>
+                    ▶ Play it here
+                  </a>
+                )}
               </div>
               <div class="project-card__body">
                 <span class={`status status--${p.data.status}`}>{p.data.statusNote ?? STATUS_LABEL[p.data.status]}</span>
-                <h3>{p.data.title}</h3>
+                <h3>
+                  <a class="project-card__link" href={url(`/projects/${p.id}/`)}>
+                    {p.data.title}
+                  </a>
+                </h3>
                 <p class="project-card__tagline">{p.data.tagline}</p>
                 <p class="project-card__summary">{p.data.summary}</p>
-                <span class="project-card__more">View project →</span>
+                <span class="project-card__more" aria-hidden="true">
+                  View project →
+                </span>
               </div>
-            </a>
+            </article>
           </li>
         ))
       }
@@ -46,9 +107,117 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
   </section>
 </Base>
 
+<script>
+  // Play a card's short preview clip while the pointer is over it (or its link has keyboard focus).
+  // Only on devices that can hover, and never for people who asked for less motion.
+  const canPreview = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+  for (const card of document.querySelectorAll<HTMLElement>('.project-card')) {
+    const video = card.querySelector<HTMLVideoElement>('.project-card__preview');
+    if (!video) continue;
+    video.addEventListener('playing', () => card.classList.add('is-previewing'));
+    const start = () => {
+      if (canPreview.matches) video.play().catch(() => {});
+    };
+    const stop = () => {
+      card.classList.remove('is-previewing');
+      video.pause();
+    };
+    card.addEventListener('pointerenter', start);
+    card.addEventListener('pointerleave', stop);
+    card.addEventListener('focusin', start);
+    card.addEventListener('focusout', stop);
+  }
+</script>
+
 <style>
+  /* The featured project, in its own look, across the top of the page */
+
+  .feature {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: min(72vh, 620px);
+    display: flex;
+    align-items: flex-end;
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .feature__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--hero-focus, center);
+    z-index: -2;
+  }
+
+  .feature::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to right, color-mix(in srgb, var(--bg) 85%, transparent) 0%, transparent 65%),
+      linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 30%, transparent 60%);
+  }
+
+  .feature__inner {
+    padding-block: 5rem 3rem;
+  }
+
+  .feature .status {
+    color: var(--accent);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.9);
+  }
+
+  .feature__logo {
+    margin: 0.9rem 0 0.6rem;
+  }
+
+  .feature__logo img {
+    width: min(360px, 65vw);
+    filter: drop-shadow(0 4px 24px rgb(0 0 0 / 0.6));
+  }
+
+  .feature__title {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    margin: 0.5rem 0 0.3em;
+    color: var(--title-color, var(--fg));
+  }
+
+  .feature__tagline {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    max-width: 34ch;
+    text-shadow: 0 2px 16px rgb(0 0 0 / 0.6);
+  }
+
+  .feature__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .feature .button:not(.button--primary) {
+    border-color: color-mix(in srgb, var(--fg) 35%, transparent);
+    background: color-mix(in srgb, var(--bg) 45%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .feature .button:not(.button--primary):hover {
+    border-color: var(--fg);
+  }
+
+  /* Intro */
+
   .intro {
-    padding-block: 5rem 1rem;
+    padding-block: 4.5rem 1rem;
   }
 
   .intro h1 {
@@ -71,6 +240,8 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
     color: var(--fg);
   }
 
+  /* Project cards: each one dressed in its project's theme */
+
   .projects {
     list-style: none;
     margin: 0;
@@ -80,35 +251,80 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
   }
 
   .project-card {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     background: var(--surface);
+    color: var(--fg);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     overflow: hidden;
-    text-decoration: none;
-    transition: border-color 0.2s, transform 0.2s;
+    transition: border-color 0.2s, box-shadow 0.3s;
   }
 
   .project-card:hover {
-    border-color: var(--fg);
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    box-shadow: 0 12px 40px -12px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .project-card:has(.project-card__link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   .project-card__media {
+    position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background: var(--line);
+    background: var(--bg);
   }
 
-  .project-card__media img {
+  .project-card__media img,
+  .project-card__preview {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .project-card__media img {
     transition: transform 0.6s ease;
   }
 
   .project-card:hover .project-card__media img {
     transform: scale(1.03);
+  }
+
+  .project-card__preview {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .project-card.is-previewing .project-card__preview {
+    opacity: 1;
+  }
+
+  .play-badge {
+    position: absolute;
+    z-index: 2;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.5em 1em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgb(0 0 0 / 0.45);
+    transition: transform 0.15s, filter 0.15s;
+  }
+
+  .play-badge:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
   }
 
   .project-card__body {
@@ -119,12 +335,33 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
   }
 
   .project-card h3 {
-    font-size: 1.6rem;
+    font-size: 1.7rem;
     margin: 0.6rem 0 0.4rem;
+    color: var(--title-color, var(--fg));
+    text-shadow: var(--title-shadow, none);
+  }
+
+  /* The title's link covers the whole card, so the card is one big link
+     while the "Play it here" badge stays a link of its own. */
+  .project-card__link {
+    text-decoration: none;
+  }
+
+  .project-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .project-card__link:focus-visible {
+    outline: none;
   }
 
   .project-card__tagline {
     font-weight: 500;
+    color: var(--tagline-color, var(--fg));
+    font-style: var(--tagline-style, normal);
   }
 
   .project-card__summary {
@@ -136,6 +373,7 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
     margin-top: auto;
     font-size: 0.9rem;
     font-weight: 500;
+    color: var(--accent);
   }
 
   .all-posts {
@@ -144,6 +382,9 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
   }
 
   @media (max-width: 760px) {
+    .feature__inner {
+      padding-block: 8rem 2.5rem;
+    }
     .project-card {
       grid-template-columns: 1fr;
     }

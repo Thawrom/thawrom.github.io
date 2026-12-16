@@ -24,6 +24,7 @@ facts:
 trailer:
   src: media/tea-with-the-witch-trailer.mp4
   poster: media/tea-with-the-witch-trailer.jpg
+  preview: media/tea-with-the-witch-preview.mp4
 play:
   src: play/tea-with-the-witch/index.html
   width: 1280

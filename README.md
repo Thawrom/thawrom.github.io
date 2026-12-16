@@ -15,7 +15,9 @@ npm run build    # writes dist/
 
 | To… | Edit |
 |---|---|
-| Change the intro, the "Now" line or the footer links | `src/site.ts` |
+| Change the intro, the "Now" line, the contact email or the footer links | `src/site.ts` |
+| Choose which project gets the big banner on the home page | `featured: true` in that project's `.md` |
+| Leave a project out of the press kit | `presskit: false` in that project's `.md` |
 | Edit a project's text, links, facts or screenshots | `src/content/projects/<slug>.md` |
 | Change a project page's look | `src/styles/themes/<theme>.css` |
 | Change the whole site's look | `src/styles/global.css` |
@@ -30,6 +32,18 @@ npm run build    # writes dist/
 3. For its own look, add `src/styles/themes/<name>.css` (copy an existing one), set `theme: <name>`,
    and import the file at the top of `src/pages/projects/[slug].astro`.
 4. Optional: a trailer in `public/media/` (`trailer:`), or a web build in `public/play/<slug>/` (`play:`).
+   A web build also puts a "Play it here" button on the project's home page card.
+5. Optional: a short, silent clip that plays when someone hovers the card on the home page
+   (`preview:` under `trailer:`). Cut one from the trailer with ffmpeg, e.g. 14 seconds from 1:02:
+   ```
+   ffmpeg -ss 62 -t 14 -i public/media/<slug>-trailer.mp4 -an -vf "scale=720:-2,fps=24" -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart public/media/<slug>-preview.mp4
+   ```
+
+### Press kit
+
+`/press/` is built from the project files: each project's facts, description, logo, cover, banner and
+screenshots, its trailer, and a zip of everything in `src/assets/projects/<slug>/`. Nothing to maintain
+separately; just keep the project files current.
 
 ### Write a devlog post
 
@@ -40,11 +54,18 @@ Add `src/content/devlog/YYYY-MM-DD-title.md`:
 title: The demo is out
 date: 2026-12-18
 summary: One line for the list and the RSS feed.
-project: hero-maker   # optional: shows the post on that project's page too
+project: hero-maker   # optional: shows the post on that project's page too, and tags it
+cover: ../../assets/devlog/demo-out.png   # optional: picture at the top and in lists
+coverAlt: The demo's title screen
 ---
 
 The post, in Markdown. Link to other pages with relative links, e.g. ../../projects/hero-maker/
+
+![Pictures go in src/assets/devlog/](../../assets/devlog/new-planner.png)
 ```
+
+The file name becomes the post's address (`/devlog/2026-12-18-demo-out/`); `date` sets the order.
+Posts without a `cover` show their project's cover in lists. Push to `main` and the site rebuilds.
 
 ## Limits to keep in mind (GitHub Pages)
 

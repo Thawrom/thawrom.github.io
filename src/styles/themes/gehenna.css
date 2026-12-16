@@ -9,6 +9,8 @@
   --accent-fg: #1c0512;
   --font-display: 'M PLUS 1 Variable', var(--font);
   --hero-focus: center 40%;
+  /* Its card on the home page and its section of the press kit */
+  --title-shadow: 0 0 28px rgb(255 111 174 / 0.45);
   --radius: 14px;
   color-scheme: dark;
 }

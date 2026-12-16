@@ -5,6 +5,7 @@ summary: A school-life sim and visual novel set in a modern Tokyo high school. G
 status: in-development
 statusNote: Fan game, in development
 order: 3
+presskit: false
 updated: 2026-12-15
 theme: gehenna
 cover: ../../assets/projects/fate-gehenna/AsakusaRooftopNightFireworks.webp

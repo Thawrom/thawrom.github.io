@@ -5,6 +5,7 @@ summary: A fantasy raising sim. Train one student at a time, month by month, ear
 status: coming-soon
 statusNote: Coming to Steam in February 2027
 order: 1
+featured: true
 updated: 2026-12-15
 theme: hero-maker
 cover: ../../assets/projects/hero-maker/header_capsule.png
@@ -29,6 +30,7 @@ facts:
 trailer:
   src: media/hero-maker-trailer.mp4
   poster: media/hero-maker-trailer.jpg
+  preview: media/hero-maker-preview.mp4
 steamAppId: 5536770
 screenshots:
   - src: ../../assets/projects/hero-maker/01-planning.png

@@ -1,25 +1,51 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import { formatDate, url } from '../site';
 
 interface Props {
   posts: CollectionEntry<'devlog'>[];
+  /** Set on a project's own page: its posts skip the project tag and the project-cover thumbnail. */
+  project?: string;
   empty?: string;
 }
 
-const { posts, empty = 'No posts yet.' } = Astro.props;
+const { posts, project: here, empty = 'No posts yet.' } = Astro.props;
+
+const items = await Promise.all(
+  posts.map(async (post) => {
+    const project = post.data.project && post.data.project.id !== here ? await getEntry(post.data.project) : undefined;
+    // On a project's own page every fallback thumbnail would be the same picture, so only own covers show there.
+    const thumb = post.data.cover ?? (here ? undefined : project?.data.cover);
+    return { post, project, thumb, showThumb: !here || !!post.data.cover };
+  }),
+);
 ---
 
 {
-  posts.length ? (
+  items.length ? (
     <ul class="post-list">
-      {posts.map((post) => (
+      {items.map(({ post, project, thumb, showThumb }) => (
         <li>
-          <a href={url(`/devlog/${post.id}/`)}>
-            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-            <div>
+          <a href={url(`/devlog/${post.id}/`)} class={showThumb ? 'has-thumb' : undefined}>
+            {showThumb && (
+              <div class="post-list__thumb">
+                {thumb ? (
+                  <Image src={thumb} alt="" widths={[200, 400]} sizes="9rem" />
+                ) : (
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M18 20h28M32 20v26" />
+                  </svg>
+                )}
+              </div>
+            )}
+            <div class="post-list__text">
+              <div class="post-list__meta">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                {project && <span class={`tag theme-${project.data.theme}`}>{project.data.title}</span>}
+              </div>
               <strong>{post.data.title}</strong>
-              <span>{post.data.summary}</span>
+              <span class="post-list__summary">{post.data.summary}</span>
             </div>
           </a>
         </li>

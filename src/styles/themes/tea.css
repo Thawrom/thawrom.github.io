@@ -9,6 +9,9 @@
   --accent-fg: #1a0f07;
   --font-display: 'Cormorant Garamond Variable', Georgia, serif;
   --hero-focus: center 20%;
+  /* Its card on the home page and its section of the press kit */
+  --tagline-color: var(--accent);
+  --tagline-style: italic;
   --radius: 4px;
   color-scheme: dark;
 }

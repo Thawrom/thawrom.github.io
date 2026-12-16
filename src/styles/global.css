@@ -201,15 +201,16 @@ p {
   background: currentColor;
 }
 
+/* Brighter on dark backgrounds, including the dark project themes. */
 .status--released {
-  color: #2f8a4c;
+  color: light-dark(#2f8a4c, #5cc47e);
 }
 .status--coming-soon,
 .status--demo {
-  color: #b7791f;
+  color: light-dark(#b7791f, #e0a74a);
 }
 .status--in-development {
-  color: #3b6fd1;
+  color: light-dark(#3b6fd1, #86a9f5);
 }
 .status--prototype,
 .status--paused {
@@ -278,31 +279,96 @@ p {
 
 .post-list a {
   display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 1rem;
-  padding: 1.1rem 0;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1rem 0;
   text-decoration: none;
+}
+
+.post-list a.has-thumb {
+  grid-template-columns: 9rem 1fr;
+}
+
+.post-list__thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: calc(var(--radius) * 0.6);
+  overflow: hidden;
+  background: var(--fg);
+  display: grid;
+  place-items: center;
+}
+
+.post-list__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.post-list a:hover .post-list__thumb img {
+  transform: scale(1.05);
+}
+
+.post-list__thumb svg {
+  width: 2.75rem;
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.post-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.3rem;
 }
 
 .post-list time {
   color: var(--muted);
-  font-size: 0.9rem;
-  padding-top: 0.1em;
+  font-size: 0.85rem;
 }
 
 .post-list strong {
   display: block;
   font-weight: 600;
+  font-size: 1.05rem;
 }
 
-.post-list span {
+.post-list a:hover strong {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.post-list__summary {
   color: var(--muted);
   font-size: 0.95rem;
 }
 
+/* A project's name in its own colours and type, e.g. on devlog posts. */
+.tag {
+  display: inline-block;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 @media (max-width: 600px) {
-  .post-list a {
-    grid-template-columns: 1fr;
-    gap: 0.2rem;
+  .post-list a.has-thumb {
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.9rem;
+    align-items: start;
   }
 }
