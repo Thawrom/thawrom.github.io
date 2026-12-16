@@ -3,7 +3,8 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 // Project themes: used by project pages, and by cards, tags and press kit sections elsewhere.
 import '../styles/themes';
-import { SITE, url } from '../site';
+import { getCollection } from 'astro:content';
+import { SITE, isTool, url } from '../site';
 
 interface Props {
   title?: string;
@@ -19,8 +20,12 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site) : undefined;
 const path = Astro.url.pathname;
+// Tool pages live under /projects/ too, so "Tools" (not "Projects") lights up on them.
+const tools = await getCollection('projects', (p) => isTool(p.data.kind));
+const onTool = tools.some((t) => path.includes(`/projects/${t.id}/`));
 const nav = [
-  { label: 'Projects', href: url('/#projects'), active: path.includes('/projects') },
+  { label: 'Projects', href: url('/#projects'), active: path.includes('/projects') && !onTool },
+  ...(tools.length ? [{ label: 'Tools', href: url('/#tools'), active: onTool }] : []),
   { label: 'Devlog', href: url('/devlog/'), active: path.includes('/devlog') },
   { label: 'About', href: url('/about/'), active: path.includes('/about') },
 ];

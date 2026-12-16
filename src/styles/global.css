@@ -148,6 +148,27 @@ p {
   color: var(--muted);
 }
 
+/* Four links and the name still fit on a phone. */
+@media (max-width: 480px) {
+  .site-header nav {
+    gap: 0.95rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header__inner {
+    gap: 0.6rem;
+  }
+  .site-header nav {
+    gap: 0.55rem;
+    font-size: 0.85rem;
+  }
+  .wordmark {
+    font-size: 1rem;
+  }
+}
+
 .site-header nav a:hover,
 .site-header nav a[aria-current='page'] {
   color: var(--fg);
