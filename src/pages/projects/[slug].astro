@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { STATUS_LABEL, url } from '../../site';
+import { STATUS_LABEL, isTool, url } from '../../site';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -13,6 +13,8 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const d = project.data;
 const { Content } = await render(project);
+// Tools are "used", games "played".
+const tool = isTool(d.kind);
 
 const posts = (await getCollection('devlog', (p) => p.data.project?.id === project.id)).sort(
   (a, b) => +b.data.date - +a.data.date,
@@ -47,7 +49,7 @@ const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
           <div class="hero__actions">
             {d.play && (
               <a class="button button--primary" href="#play">
-                Play now
+                {tool ? 'Use it now' : 'Play now'}
               </a>
             )}
             {d.links.map((l) => (
@@ -103,16 +105,16 @@ const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
   {
     d.play && (
       <section class="wrap section" id="play">
-        <h2 class="section-title">Play</h2>
+        <h2 class="section-title">{tool ? 'Try it here' : 'Play'}</h2>
         <div class="player" style={`aspect-ratio: ${d.play.width} / ${d.play.height}`} data-src={url(d.play.src)}>
           <button
             class="player__start"
             type="button"
             data-goatcounter-click={`play: ${project.id}`}
-            data-goatcounter-title={`Started ${d.title} in the browser`}
+            data-goatcounter-title={`${tool ? 'Opened' : 'Started'} ${d.title} in the browser`}
           >
             <Image src={d.cover} alt="" width={1280} class="player__poster" />
-            <span class="button button--primary">▶ Play {d.title}</span>
+            <span class="button button--primary">{tool ? `Open ${d.title}` : `▶ Play ${d.title}`}</span>
           </button>
         </div>
         <div class="player__bar">

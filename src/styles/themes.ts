@@ -8,3 +8,4 @@ import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import './themes/hero-maker.css';
 import './themes/tea.css';
 import './themes/gehenna.css';
+import './themes/dm-map.css';

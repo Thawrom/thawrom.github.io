@@ -1,0 +1,31 @@
+/* DM Map Annotator: the tool's dark leather panels, parchment text and brass. */
+.theme-dm-map {
+  --bg: #15120f;
+  --surface: #201a15;
+  --fg: #efe4cc;
+  --muted: #a3978a;
+  --line: #3a3026;
+  --accent: #d0a650;
+  --accent-fg: #1e1508;
+  --font-display: 'Cinzel', Georgia, serif;
+  --hero-focus: center 40%;
+  --radius: 6px;
+  /* Its card on the home page */
+  --title-color: #e8c98a;
+  color-scheme: dark;
+}
+
+.theme-dm-map .prose h2,
+.theme-dm-map .section-title {
+  color: #e8c98a;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.theme-dm-map .disclaimer {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+}

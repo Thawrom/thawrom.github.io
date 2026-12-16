@@ -28,7 +28,8 @@ npm run build    # writes dist/
 1. Put its art in `src/assets/projects/<slug>/` (any size; the build resizes and converts it).
 2. Copy one of the files in `src/content/projects/` to `<slug>.md` and fill it in.
    `status` is one of `released`, `coming-soon`, `demo`, `in-development`, `prototype`, `paused`;
-   `order` sets its place on the home page.
+   `order` sets its place on the home page. `kind: tool` (or `rpg`) puts it under Tools instead of
+   Projects, and its web build gets "Use it here" wording instead of "Play".
 3. For its own look, add `src/styles/themes/<name>.css` (copy an existing one), set `theme: <name>`,
    and import the file at the top of `src/pages/projects/[slug].astro`.
 4. Optional: a trailer in `public/media/` (`trailer:`), or a web build in `public/play/<slug>/` (`play:`).

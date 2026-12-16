@@ -3,10 +3,14 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
-import { SITE, STATUS_LABEL, url } from '../site';
+import { SITE, STATUS_LABEL, isTool, url } from '../site';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.find((p) => p.data.featured);
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.find((p) => p.data.featured);
+const sections = [
+  { id: 'projects', title: 'Projects', lead: undefined, items: all.filter((p) => !isTool(p.data.kind)) },
+  { id: 'tools', title: 'Tools', lead: 'For tabletop games and the people who run them.', items: all.filter((p) => isTool(p.data.kind)) },
+].filter((s) => s.items.length > 0);
 const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 5);
 ---
 
@@ -54,56 +58,61 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
     <p class="now"><span class="eyebrow">Now</span> {SITE.now}</p>
   </section>
 
-  <section class="wrap section" id="projects">
-    <h2 class="section-title">Projects</h2>
-    <ul class="projects">
-      {
-        projects.map((p) => (
-          <li>
-            <article class={`project-card theme-${p.data.theme}`}>
-              <div class="project-card__media">
-                <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" />
-                {p.data.trailer?.preview && (
-                  <video
-                    class="project-card__preview"
-                    src={url(p.data.trailer.preview)}
-                    muted
-                    loop
-                    playsinline
-                    preload="none"
-                    aria-hidden="true"
-                  />
-                )}
-                {p.data.play && (
-                  <a
-                    class="play-badge"
-                    href={url(`/projects/${p.id}/#play`)}
-                    data-goatcounter-click={`play-badge: ${p.id}`}
-                    data-goatcounter-title={`Play it here badge, home page (${p.data.title})`}
-                  >
-                    ▶ Play it here
-                  </a>
-                )}
-              </div>
-              <div class="project-card__body">
-                <span class={`status status--${p.data.status}`}>{p.data.statusNote ?? STATUS_LABEL[p.data.status]}</span>
-                <h3>
-                  <a class="project-card__link" href={url(`/projects/${p.id}/`)}>
-                    {p.data.title}
-                  </a>
-                </h3>
-                <p class="project-card__tagline">{p.data.tagline}</p>
-                <p class="project-card__summary">{p.data.summary}</p>
-                <span class="project-card__more" aria-hidden="true">
-                  View project →
-                </span>
-              </div>
-            </article>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  {
+    sections.map((section) => (
+      <section class="wrap section" id={section.id}>
+        <h2 class="section-title">{section.title}</h2>
+        {section.lead && <p class="section-lead">{section.lead}</p>}
+        <ul class="projects">
+          {
+            section.items.map((p) => (
+              <li>
+                <article class={`project-card theme-${p.data.theme}`}>
+                  <div class="project-card__media">
+                    <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" />
+                    {p.data.trailer?.preview && (
+                      <video
+                        class="project-card__preview"
+                        src={url(p.data.trailer.preview)}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {p.data.play && (
+                      <a
+                        class="play-badge"
+                        href={url(`/projects/${p.id}/#play`)}
+                        data-goatcounter-click={`play-badge: ${p.id}`}
+                        data-goatcounter-title={`${isTool(p.data.kind) ? 'Use' : 'Play'} it here badge, home page (${p.data.title})`}
+                      >
+                        {isTool(p.data.kind) ? '↗ Use it here' : '▶ Play it here'}
+                      </a>
+                    )}
+                  </div>
+                  <div class="project-card__body">
+                    <span class={`status status--${p.data.status}`}>{p.data.statusNote ?? STATUS_LABEL[p.data.status]}</span>
+                    <h3>
+                      <a class="project-card__link" href={url(`/projects/${p.id}/`)}>
+                        {p.data.title}
+                      </a>
+                    </h3>
+                    <p class="project-card__tagline">{p.data.tagline}</p>
+                    <p class="project-card__summary">{p.data.summary}</p>
+                    <span class="project-card__more" aria-hidden="true">
+                      View project →
+                    </span>
+                  </div>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    ))
+  }
 
   <section class="wrap section">
     <h2 class="section-title">Devlog</h2>
@@ -379,6 +388,11 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--accent);
+  }
+
+  .section-lead {
+    color: var(--muted);
+    margin: -0.75rem 0 1.5rem;
   }
 
   .all-posts {

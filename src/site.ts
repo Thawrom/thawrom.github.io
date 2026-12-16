@@ -27,6 +27,10 @@ export const STATUS_LABEL: Record<string, string> = {
   paused: 'Paused',
 };
 
+/** Project kinds that go in the home page's Tools section, and are "used" rather than "played". */
+export const TOOL_KINDS = ['tool', 'rpg'];
+export const isTool = (kind: string) => TOOL_KINDS.includes(kind);
+
 /** Prefix a site path with the base path, so links work under /repo-name/ too. */
 export function url(path = ''): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
