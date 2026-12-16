@@ -1,37 +1,51 @@
-/* Fate: Gehenna: Tokyo at night. Indigo, neon pink, a clean modern sans. */
+/* Fate: Gehenna: the game's own look. Deep plum, warm gold, a book serif (its theme.css). */
 .theme-gehenna {
-  --bg: #0b0e22;
-  --surface: #13173a;
-  --fg: #eef0ff;
-  --muted: #a1a5c9;
-  --line: #252a55;
-  --accent: #ff6fae;
-  --accent-fg: #1c0512;
-  --font-display: 'M PLUS 1 Variable', var(--font);
-  --hero-focus: center 40%;
+  --bg: #1d111f;
+  --surface: #2a1830;
+  --fg: #f8efdd;
+  --muted: #a89c95;
+  --line: #4a3230;
+  --accent: #d9a95b;
+  --accent-fg: #2a1808;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Iowan Old Style', Georgia, serif;
+  --hero-focus: center 45%;
+  --radius: 6px;
   /* Its card on the home page and its section of the press kit */
-  --title-shadow: 0 0 28px rgb(255 111 174 / 0.45);
-  --radius: 14px;
+  --title-color: #f4d696;
+  --tagline-style: italic;
   color-scheme: dark;
 }
 
-.theme-gehenna .hero__title {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  text-shadow: 0 0 32px rgb(255 111 174 / 0.45);
-}
-
+/* The game's two golds and its "people" pink, for the small flourishes. */
 .theme-gehenna .prose h2,
 .theme-gehenna .section-title {
-  font-weight: 800;
+  color: #f4d696;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .theme-gehenna .section-title::after {
   content: '';
   display: block;
-  width: 2.5rem;
-  height: 3px;
-  margin-top: 0.5rem;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--accent), #7aa2ff);
+  width: 3rem;
+  height: 2px;
+  margin-top: 0.55rem;
+  background: linear-gradient(90deg, #a2722f, #f4d696 60%, #e0779a);
+}
+
+body.theme-gehenna .hero__tagline {
+  font-style: italic;
+}
+
+body.theme-gehenna .hero__logo img {
+  width: min(520px, 82vw);
+  filter: drop-shadow(0 3px 10px rgb(29 17 31 / 0.85)) drop-shadow(0 0 22px rgb(217 169 91 / 0.3));
+}
+
+.theme-gehenna .disclaimer {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--muted);
 }
