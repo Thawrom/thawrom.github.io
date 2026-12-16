@@ -1,0 +1,471 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/m-plus-1';
+import '../../styles/themes/hero-maker.css';
+import '../../styles/themes/tea.css';
+import '../../styles/themes/gehenna.css';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { STATUS_LABEL, url } from '../../site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+
+const posts = (await getCollection('devlog', (p) => p.data.project?.id === project.id)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+
+const shots = await Promise.all(
+  d.screenshots.map(async (s) => ({
+    ...s,
+    full: (await getImage({ src: s.src, width: Math.min(1920, s.src.width), format: 'webp' })).src,
+  })),
+);
+const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
+---
+
+<Base title={d.title} description={d.summary} image={og.src} bodyClass={`project theme-${d.theme}`}>
+  <header class="hero">
+    <Image class="hero__bg" src={d.banner} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" />
+    <div class="wrap hero__inner">
+      {
+        d.logo ? (
+          <h1 class="hero__logo">
+            <Image src={d.logo} alt={d.title} width={480} />
+          </h1>
+        ) : (
+          <h1 class="hero__title">{d.title}</h1>
+        )
+      }
+      <p class="hero__tagline">{d.tagline}</p>
+      <span class={`status status--${d.status}`}>{d.statusNote ?? STATUS_LABEL[d.status]}</span>
+      {
+        (d.links.length > 0 || d.play) && (
+          <div class="hero__actions">
+            {d.play && (
+              <a class="button button--primary" href="#play">
+                Play now
+              </a>
+            )}
+            {d.links.map((l) => (
+              <a class={`button ${l.primary && !d.play ? 'button--primary' : ''}`} href={l.url}>
+                {l.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <article class="prose">
+      <Content />
+    </article>
+    <aside class="facts">
+      {
+        d.facts.length > 0 && (
+          <dl>
+            {d.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+      {
+        d.steamAppId && (
+          <iframe
+            class="steam-widget"
+            src={`https://store.steampowered.com/widget/${d.steamAppId}/`}
+            title={`${d.title} on Steam`}
+            loading="lazy"
+            width="646"
+            height="190"
+          />
+        )
+      }
+    </aside>
+  </div>
+
+  {
+    d.play && (
+      <section class="wrap section" id="play">
+        <h2 class="section-title">Play</h2>
+        <div class="player" style={`aspect-ratio: ${d.play.width} / ${d.play.height}`} data-src={url(d.play.src)}>
+          <button class="player__start" type="button">
+            <Image src={d.cover} alt="" width={1280} class="player__poster" />
+            <span class="button button--primary">▶ Play {d.title}</span>
+          </button>
+        </div>
+        <div class="player__bar">
+          {d.play.note && <p>{d.play.note}</p>}
+          <button class="button player__fs" type="button" hidden>
+            Fullscreen
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.trailer && (
+      <section class="wrap section">
+        <h2 class="section-title">Trailer</h2>
+        <video class="trailer" controls preload="none" playsinline poster={url(d.trailer.poster)}>
+          <source src={url(d.trailer.src)} type="video/mp4" />
+        </video>
+      </section>
+    )
+  }
+
+  {
+    shots.length > 0 && (
+      <section class="wrap section">
+        <h2 class="section-title">Screenshots</h2>
+        <ul class="gallery">
+          {shots.map((s) => (
+            <li>
+              <a href={s.full} data-lightbox data-alt={s.alt}>
+                <Image src={s.src} alt={s.alt} widths={[400, 700]} sizes="(max-width: 700px) 100vw, 360px" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <dialog class="lightbox">
+          <form method="dialog">
+            <button class="lightbox__close" aria-label="Close">×</button>
+          </form>
+          <img alt="" />
+          <p class="lightbox__caption" />
+        </dialog>
+      </section>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section class="wrap section">
+        <h2 class="section-title">Devlog</h2>
+        <PostList posts={posts} />
+      </section>
+    )
+  }
+
+  <p class="wrap back"><a href={url('/#projects')}>← All projects</a></p>
+</Base>
+
+<script>
+  // Load the game only when asked: it keeps the page light and stops music autoplaying.
+  for (const player of document.querySelectorAll<HTMLElement>('.player')) {
+    const start = player.querySelector('.player__start');
+    const fs = player.parentElement?.querySelector<HTMLButtonElement>('.player__fs');
+    start?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = player.dataset.src!;
+      frame.title = 'Game';
+      frame.allow = 'autoplay; fullscreen; gamepad';
+      frame.allowFullscreen = true;
+      player.replaceChildren(frame);
+      frame.focus();
+      if (fs) fs.hidden = false;
+    });
+    fs?.addEventListener('click', () => player.requestFullscreen?.());
+  }
+
+  // Screenshot lightbox.
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+  if (dialog) {
+    const img = dialog.querySelector('img')!;
+    const caption = dialog.querySelector('.lightbox__caption')!;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]')) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        img.src = a.href;
+        img.alt = a.dataset.alt ?? '';
+        caption.textContent = a.dataset.alt ?? '';
+        dialog.showModal();
+      });
+    }
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target === img) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: min(78vh, 720px);
+    display: flex;
+    align-items: flex-end;
+    color: var(--hero-fg, #fff);
+    overflow: hidden;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--hero-focus, center);
+    z-index: -2;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(
+      --hero-shade,
+      linear-gradient(to top, var(--bg) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 35%, transparent 75%)
+    );
+  }
+
+  .hero__inner {
+    padding-block: 6rem 3.5rem;
+  }
+
+  .hero__logo {
+    margin: 0 0 1rem;
+  }
+
+  .hero__logo img {
+    width: min(420px, 75vw);
+    filter: drop-shadow(0 4px 24px rgb(0 0 0 / 0.5));
+  }
+
+  .hero__title {
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    margin-bottom: 0.3em;
+  }
+
+  .hero__tagline {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    max-width: 36ch;
+    margin-bottom: 1rem;
+  }
+
+  .hero .status {
+    color: var(--hero-fg, #fff);
+    opacity: 0.85;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .hero .button:not(.button--primary) {
+    border-color: color-mix(in srgb, var(--hero-fg, #fff) 40%, transparent);
+    background: color-mix(in srgb, var(--bg) 40%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 4rem;
+    padding-top: 3.5rem;
+  }
+
+  .facts dl {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts dl div {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts dt {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .facts dd {
+    margin: 0.15rem 0 0;
+  }
+
+  .steam-widget {
+    margin-top: 2rem;
+    width: 100%;
+    border: 0;
+  }
+
+  .player {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .player :global(iframe),
+  .player__start {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .player__start {
+    padding: 0;
+    cursor: pointer;
+    background: #000;
+    display: grid;
+    place-items: center;
+  }
+
+  .player__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+    transition: opacity 0.3s;
+  }
+
+  .player__start:hover .player__poster {
+    opacity: 0.6;
+  }
+
+  .player__start .button {
+    position: relative;
+    font-size: 1.05rem;
+  }
+
+  .player__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .player__bar p {
+    margin: 0;
+  }
+
+  .player__fs {
+    margin-left: auto;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .trailer {
+    width: 100%;
+    border-radius: var(--radius);
+    background: #000;
+    aspect-ratio: 16 / 9;
+  }
+
+  .gallery {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .gallery a {
+    display: block;
+    border-radius: calc(var(--radius) * 0.6);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--line);
+  }
+
+  .gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease, opacity 0.2s;
+  }
+
+  .gallery a:hover img {
+    transform: scale(1.04);
+  }
+
+  .lightbox {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    max-width: 94vw;
+    max-height: 94vh;
+    color: #fff;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.88);
+  }
+
+  .lightbox img {
+    max-height: 86vh;
+    width: auto;
+    margin: 0 auto;
+    border-radius: 6px;
+    cursor: zoom-out;
+  }
+
+  .lightbox__caption {
+    text-align: center;
+    margin: 0.75rem 0 0;
+    font-size: 0.92rem;
+    opacity: 0.8;
+  }
+
+  .lightbox__close {
+    position: fixed;
+    top: 1rem;
+    right: 1.25rem;
+    font-size: 2rem;
+    line-height: 1;
+    background: none;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .back {
+    margin-top: 4rem;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

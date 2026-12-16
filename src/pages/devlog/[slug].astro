@@ -1,0 +1,47 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, url } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('devlog');
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const project = post.data.project ? await getEntry(post.data.project) : undefined;
+---
+
+<Base title={post.data.title} description={post.data.summary}>
+  <article class="wrap post">
+    <p class="eyebrow">
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      {project && <> · <a href={url(`/projects/${project.id}/`)}>{project.data.title}</a></>}
+    </p>
+    <h1>{post.data.title}</h1>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="back"><a href={url('/devlog/')}>← All posts</a></p>
+  </article>
+</Base>
+
+<style>
+  .post {
+    padding-top: 4.5rem;
+    max-width: 720px;
+  }
+  .post h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    margin-bottom: 1.5rem;
+  }
+  .post .eyebrow a {
+    text-decoration: none;
+    color: var(--fg);
+  }
+  .back {
+    margin-top: 3rem;
+    font-size: 0.95rem;
+  }
+</style>

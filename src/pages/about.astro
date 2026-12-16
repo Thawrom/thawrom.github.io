@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+---
+
+<Base title="About">
+  <section class="wrap about">
+    <h1>About</h1>
+    <div class="prose">
+      <!-- Write this in your own words: who you are, what you like making, where you are. -->
+      <p>
+        I'm Thawrom, and I make story-driven games. Mostly that means raising sims and visual novels: games about
+        people, the time you spend with them, and who they turn into.
+      </p>
+      <p>
+        Everything I've made, or am making, is on this site. Some of it is on itch.io and Steam too, but this is the
+        one place it all lives together, with notes on how it's going.
+      </p>
+      <h2>Elsewhere</h2>
+      <ul>
+        {SITE.links.map((l) => <li><a href={l.url} rel="me">{l.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about {
+    padding-top: 4.5rem;
+    max-width: 720px;
+  }
+</style>

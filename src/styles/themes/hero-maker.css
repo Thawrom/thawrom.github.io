@@ -1,0 +1,20 @@
+/* Hero Maker: night-blue and heraldic gold, like the key art and logo. */
+.theme-hero-maker {
+  --bg: #0e1220;
+  --surface: #151a2b;
+  --fg: #eee7d6;
+  --muted: #a39d8f;
+  --line: #283049;
+  --accent: #e2b440;
+  --accent-fg: #1b1404;
+  --font-display: 'Cinzel', Georgia, serif;
+  --hero-focus: center 30%;
+  color-scheme: dark;
+}
+
+.theme-hero-maker .prose h2,
+.theme-hero-maker .section-title {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}

@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../site';
+---
+
+<Base title="Not found">
+  <section class="wrap" style="padding-top: 5rem">
+    <h1>Nothing here.</h1>
+    <p>That page doesn't exist, or it moved. <a href={url('/')}>Back to the start.</a></p>
+  </section>
+</Base>

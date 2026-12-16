@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { SITE, STATUS_LABEL, url } from '../site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 5);
+---
+
+<Base>
+  <section class="wrap intro">
+    <h1>{SITE.intro}</h1>
+    <p class="now"><span class="eyebrow">Now</span> {SITE.now}</p>
+  </section>
+
+  <section class="wrap section" id="projects">
+    <h2 class="section-title">Projects</h2>
+    <ul class="projects">
+      {
+        projects.map((p) => (
+          <li>
+            <a class="project-card" href={url(`/projects/${p.id}/`)}>
+              <div class="project-card__media">
+                <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 560px" />
+              </div>
+              <div class="project-card__body">
+                <span class={`status status--${p.data.status}`}>{p.data.statusNote ?? STATUS_LABEL[p.data.status]}</span>
+                <h3>{p.data.title}</h3>
+                <p class="project-card__tagline">{p.data.tagline}</p>
+                <p class="project-card__summary">{p.data.summary}</p>
+                <span class="project-card__more">View project →</span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">Devlog</h2>
+    <PostList posts={posts} />
+    <p class="all-posts"><a href={url('/devlog/')}>All posts →</a></p>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block: 5rem 1rem;
+  }
+
+  .intro h1 {
+    font-size: clamp(1.7rem, 3.6vw, 2.6rem);
+    font-weight: 600;
+    max-width: 24ch;
+    letter-spacing: -0.025em;
+  }
+
+  .now {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    color: var(--muted);
+    margin-top: 1.5rem;
+  }
+
+  .now .eyebrow {
+    margin: 0;
+    color: var(--fg);
+  }
+
+  .projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .project-card:hover {
+    border-color: var(--fg);
+  }
+
+  .project-card__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .project-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .project-card:hover .project-card__media img {
+    transform: scale(1.03);
+  }
+
+  .project-card__body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .project-card h3 {
+    font-size: 1.6rem;
+    margin: 0.6rem 0 0.4rem;
+  }
+
+  .project-card__tagline {
+    font-weight: 500;
+  }
+
+  .project-card__summary {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .project-card__more {
+    margin-top: auto;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .all-posts {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 760px) {
+    .project-card {
+      grid-template-columns: 1fr;
+    }
+    .project-card__body {
+      padding: 1.4rem;
+    }
+  }
+</style>

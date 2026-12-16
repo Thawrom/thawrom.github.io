@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, url } from '../site';
+
+interface Props {
+  posts: CollectionEntry<'devlog'>[];
+  empty?: string;
+}
+
+const { posts, empty = 'No posts yet.' } = Astro.props;
+---
+
+{
+  posts.length ? (
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li>
+          <a href={url(`/devlog/${post.id}/`)}>
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+            <div>
+              <strong>{post.data.title}</strong>
+              <span>{post.data.summary}</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="post-list-empty">{empty}</p>
+  )
+}

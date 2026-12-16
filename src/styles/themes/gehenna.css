@@ -1,0 +1,35 @@
+/* Fate: Gehenna: Tokyo at night. Indigo, neon pink, a clean modern sans. */
+.theme-gehenna {
+  --bg: #0b0e22;
+  --surface: #13173a;
+  --fg: #eef0ff;
+  --muted: #a1a5c9;
+  --line: #252a55;
+  --accent: #ff6fae;
+  --accent-fg: #1c0512;
+  --font-display: 'M PLUS 1 Variable', var(--font);
+  --hero-focus: center 40%;
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+.theme-gehenna .hero__title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 32px rgb(255 111 174 / 0.45);
+}
+
+.theme-gehenna .prose h2,
+.theme-gehenna .section-title {
+  font-weight: 800;
+}
+
+.theme-gehenna .section-title::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), #7aa2ff);
+}

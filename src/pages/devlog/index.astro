@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+
+const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.data.date);
+---
+
+<Base title="Devlog" description="Notes on what I'm making, as it changes.">
+  <section class="wrap page-head">
+    <h1>Devlog</h1>
+    <p>Notes on what I'm making, as it changes.</p>
+  </section>
+  <section class="wrap">
+    <PostList posts={posts} />
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding-block: 4.5rem 2rem;
+  }
+  .page-head p {
+    color: var(--muted);
+  }
+</style>

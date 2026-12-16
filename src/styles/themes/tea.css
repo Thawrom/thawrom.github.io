@@ -1,0 +1,67 @@
+/* Tea with the Witch: candlelight on a dark table. Serif, quiet, warm. */
+.theme-tea {
+  --bg: #0d0a0a;
+  --surface: #161011;
+  --fg: #eee3d1;
+  --muted: #a08f84;
+  --line: #2b2021;
+  --accent: #d6a75b;
+  --accent-fg: #1a0f07;
+  --font-display: 'Cormorant Garamond Variable', Georgia, serif;
+  --hero-focus: center 20%;
+  --radius: 4px;
+  color-scheme: dark;
+}
+
+body.theme-tea .hero__title {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+body.theme-tea .hero__tagline {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.theme-tea .prose {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.55;
+}
+
+.theme-tea .section-title {
+  font-weight: 500;
+  font-size: 1.8rem;
+  letter-spacing: 0;
+}
+
+/* The portrait sits on the right, the way it does on the cover, and fades into the dark. */
+body.theme-tea .hero__bg {
+  left: auto;
+  width: min(62%, 760px);
+  object-position: center top;
+}
+
+body.theme-tea .hero::after {
+  background:
+    linear-gradient(to right, var(--bg) calc(38% + 2px), transparent 70%),
+    linear-gradient(to top, var(--bg) 0%, transparent 40%);
+}
+
+@media (min-width: 1240px) {
+  body.theme-tea .hero::after {
+    background:
+      linear-gradient(to right, var(--bg) calc(100% - 760px), transparent calc(100% - 520px)),
+      linear-gradient(to top, var(--bg) 0%, transparent 40%);
+  }
+}
+
+@media (max-width: 700px) {
+  body.theme-tea .hero__bg {
+    width: 100%;
+    opacity: 0.55;
+  }
+  body.theme-tea .hero::after {
+    background: linear-gradient(to top, var(--bg) 10%, transparent 70%);
+  }
+}
