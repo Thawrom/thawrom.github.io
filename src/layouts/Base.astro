@@ -42,6 +42,12 @@ const nav = [
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {
+      /* Visitor stats: only on the published site. No cookies, so no consent banner is needed. */
+      import.meta.env.PROD && SITE.goatcounter && (
+        <script is:inline data-goatcounter={SITE.goatcounter} async src="https://gc.zgo.at/count.js" />
+      )
+    }
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#main">Skip to content</a>
@@ -69,5 +75,42 @@ const nav = [
         </span>
       </div>
     </footer>
+    <script is:inline define:vars={{ utmSource: SITE.steamUtmSource }}>
+      // Tag Steam links with where they were clicked, for Steamworks' UTM report:
+      // utm_source is the site, utm_content the page (home, projects/hero-maker, devlog/...).
+      if (utmSource) {
+        const page = location.pathname.replace(/^\/|\/$/g, '') || 'home';
+        for (const a of document.querySelectorAll('a[href*="store.steampowered.com"]')) {
+          const u = new URL(a.href);
+          if (u.searchParams.has('utm_source')) continue;
+          u.searchParams.set('utm_source', utmSource);
+          u.searchParams.set('utm_content', page);
+          a.href = u.href;
+        }
+      }
+    </script>
+    <script>
+      // Count clicks that leave the site, emails and downloads as GoatCounter events.
+      // In GoatCounter they appear as e.g. "link: store.steampowered.com/app/5536770/Hero_Maker",
+      // "email" and "download: hero-maker.zip", titled with the link's text and the page it was on.
+      // Elements with data-goatcounter-click (the game's Play buttons) are counted by GoatCounter itself.
+      type GoatCounter = { count: (vars: { path: string; title?: string; event?: boolean }) => void };
+      const track = (e: MouseEvent) => {
+        if (e.type === 'auxclick' && e.button !== 1) return;
+        const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+        const gc = (window as unknown as { goatcounter?: GoatCounter }).goatcounter;
+        if (!a || !gc?.count || a.hasAttribute('data-goatcounter-click')) return;
+        const u = new URL(a.href, location.href);
+        let path: string;
+        if (u.protocol === 'mailto:') path = 'email';
+        else if (a.hasAttribute('download')) path = `download: ${u.pathname.split('/').pop()}`;
+        else if (u.origin !== location.origin && u.protocol.startsWith('http'))
+          path = `link: ${u.host}${u.pathname.replace(/\/$/, '')}`;
+        else return;
+        gc.count({ path, title: `${a.textContent?.trim() || a.href} (on ${location.pathname})`, event: true });
+      };
+      document.addEventListener('click', track);
+      document.addEventListener('auxclick', track);
+    </script>
   </body>
 </html>

@@ -75,7 +75,12 @@ const posts = (await getCollection('devlog')).sort((a, b) => +b.data.date - +a.d
                   />
                 )}
                 {p.data.play && (
-                  <a class="play-badge" href={url(`/projects/${p.id}/#play`)}>
+                  <a
+                    class="play-badge"
+                    href={url(`/projects/${p.id}/#play`)}
+                    data-goatcounter-click={`play-badge: ${p.id}`}
+                    data-goatcounter-title={`Play it here badge, home page (${p.data.title})`}
+                  >
                     ▶ Play it here
                   </a>
                 )}

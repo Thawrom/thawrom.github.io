@@ -67,6 +67,22 @@ The post, in Markdown. Link to other pages with relative links, e.g. ../../proje
 The file name becomes the post's address (`/devlog/2026-12-18-demo-out/`); `date` sets the order.
 Posts without a `cover` show their project's cover in lists. Push to `main` and the site rebuilds.
 
+## Visitor stats
+
+Stats are at https://thawrom.goatcounter.com (cookie-free, so no consent banner). Only the published
+site counts; `npm run dev` and `npm run preview` don't. Besides page views it records these events:
+
+| Event | When |
+|---|---|
+| `link: <address>` | Someone follows a link off the site (Steam, itch.io…) |
+| `email` | Someone clicks the email link |
+| `download: <file>` | A press kit zip or trailer is downloaded |
+| `play-badge: <slug>` / `play: <slug>` | The "Play it here" badge is clicked / a browser game is started |
+
+Steam links also get `?utm_source=thawrom-site&utm_content=<page>` added, so Steamworks
+(its UTM Analytics report) shows the visits and wishlists the site brings in.
+Both are set in `src/site.ts`.
+
 ## Limits to keep in mind (GitHub Pages)
 
 - No file over 100 MB; keep the whole site under about 1 GB. Big trailers belong on YouTube.

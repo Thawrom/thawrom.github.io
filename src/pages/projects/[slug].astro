@@ -105,7 +105,12 @@ const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
       <section class="wrap section" id="play">
         <h2 class="section-title">Play</h2>
         <div class="player" style={`aspect-ratio: ${d.play.width} / ${d.play.height}`} data-src={url(d.play.src)}>
-          <button class="player__start" type="button">
+          <button
+            class="player__start"
+            type="button"
+            data-goatcounter-click={`play: ${project.id}`}
+            data-goatcounter-title={`Started ${d.title} in the browser`}
+          >
             <Image src={d.cover} alt="" width={1280} class="player__poster" />
             <span class="button button--primary">▶ Play {d.title}</span>
           </button>

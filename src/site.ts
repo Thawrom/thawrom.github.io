@@ -6,6 +6,10 @@ export const SITE = {
     'I make story-driven games: raising sims, visual novels and small, quiet, strange things. This is where they all live, finished or not.',
   // The "Now" line on the home page. Change it whenever what you're working on changes.
   now: 'Getting Hero Maker ready for its Steam release in February 2027.',
+  // Visitor stats (https://thawrom.goatcounter.com). Set to '' to turn them off.
+  goatcounter: 'https://thawrom.goatcounter.com/count',
+  // Steam links get ?utm_source=<this>, so Steamworks' UTM report shows visits and wishlists from the site.
+  steamUtmSource: 'thawrom-site',
   // Shown on the press kit page and in the footer.
   email: 'thawromdev@gmail.com',
   links: [
