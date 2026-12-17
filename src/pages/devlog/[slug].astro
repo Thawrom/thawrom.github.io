@@ -36,6 +36,27 @@ const og = shareImage ? await getImage({ src: shareImage, width: 1200, format: '
   </article>
 </Base>
 
+<script>
+  // Clips in a post loop like GIFs, but only while they're on screen.
+  // With reduced motion they stay still and get controls instead.
+  const clips = document.querySelectorAll<HTMLVideoElement>('.prose video');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    clips.forEach((v) => (v.controls = true));
+  } else {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => (v.controls = true));
+          else v.pause();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    clips.forEach((v) => seen.observe(v));
+  }
+</script>
+
 <style>
   .post {
     padding-top: 4.5rem;
@@ -62,6 +83,22 @@ const og = shareImage ? await getImage({ src: shareImage, width: 1200, format: '
   .prose :global(img) {
     border-radius: calc(var(--radius) * 0.6);
     margin-block: 0.5rem;
+  }
+  .prose :global(figure) {
+    margin: 1.75rem 0;
+  }
+  .prose :global(video) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--surface);
+    border-radius: calc(var(--radius) * 0.6);
+  }
+  .prose :global(figcaption) {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
   }
   .back {
     margin-top: 3rem;
