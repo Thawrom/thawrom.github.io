@@ -90,7 +90,10 @@ const og = shareImage ? await getImage({ src: shareImage, width: 1200, format: '
   .prose :global(video) {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    height: auto;
+    margin-inline: auto;
+    /* 16:9 until a clip loads, then its own shape. */
+    aspect-ratio: auto 16 / 9;
     background: var(--surface);
     border-radius: calc(var(--radius) * 0.6);
   }
