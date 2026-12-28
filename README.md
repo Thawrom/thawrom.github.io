@@ -32,7 +32,7 @@ npm run build    # writes dist/
    Projects, and its web build gets "Use it here" wording instead of "Play".
 3. For its own look, add `src/styles/themes/<name>.css` (copy an existing one), set `theme: <name>`,
    and import the file at the top of `src/pages/projects/[slug].astro`.
-4. Optional: a trailer in `public/media/` (`trailer:`), or a web build in `public/play/<slug>/` (`play:`).
+4. Optional: a trailer in `public/media/` (`trailer:`, and any others under `moreTrailers:`, each with a `title:`), or a web build in `public/play/<slug>/` (`play:`).
    A web build also puts a "Play it here" button on the project's home page card.
 5. Optional: a short, silent clip that plays when someone hovers the card on the home page
    (`preview:` under `trailer:`, or on its own if there's no trailer yet). Cut one from the trailer with ffmpeg, e.g. 14 seconds from 1:02:

@@ -130,10 +130,15 @@ const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
   {
     d.trailer && (
       <section class="wrap section" id="trailer">
-        <h2 class="section-title">Trailer</h2>
-        <video class="trailer" controls preload="none" playsinline poster={url(d.trailer.poster)}>
-          <source src={url(d.trailer.src)} type="video/mp4" />
-        </video>
+        <h2 class="section-title">{d.moreTrailers.length > 0 ? 'Trailers' : 'Trailer'}</h2>
+        {[d.trailer, ...d.moreTrailers].map((v) => (
+          <figure class="trailer-item">
+            <video class="trailer" controls preload="none" playsinline poster={url(v.poster)} aria-label={v.title}>
+              <source src={url(v.src)} type="video/mp4" />
+            </video>
+            {v.title && <figcaption>{v.title}</figcaption>}
+          </figure>
+        ))}
       </section>
     )
   }
@@ -394,7 +399,22 @@ const og = await getImage({ src: d.cover, width: 1200, format: 'jpg' });
     cursor: pointer;
   }
 
+  .trailer-item {
+    margin: 0;
+  }
+
+  .trailer-item + .trailer-item {
+    margin-top: 2rem;
+  }
+
+  .trailer-item figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
   .trailer {
+    display: block;
     width: 100%;
     border-radius: var(--radius);
     background: #000;

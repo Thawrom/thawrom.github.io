@@ -101,6 +101,11 @@ const dims = (img: { width: number; height: number; format: string }) =>
                 ↓ Trailer (MP4{trailerSize ? `, ${formatSize(trailerSize)}` : ''})
               </a>
             )}
+            {d.moreTrailers.map((v, i) => (
+              <a class="button" href={url(v.src)} download>
+                ↓ Trailer {i + 2} (MP4, {formatSize(publicFileSize(v.src) ?? 0)})
+              </a>
+            ))}
             <a class="button" href={url(`/projects/${p.id}/`)}>
               Game page
             </a>

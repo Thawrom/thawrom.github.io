@@ -31,6 +31,11 @@ trailer:
   src: media/hero-maker-trailer.mp4
   poster: media/hero-maker-trailer.jpg
   preview: media/hero-maker-preview.mp4
+  title: "How it plays: getting Gareth ready for the manticore"
+moreTrailers:
+  - src: media/hero-maker-trailer-lyra.mp4
+    poster: media/hero-maker-trailer-lyra.jpg
+    title: "Lyra's story: from her first knock on the door, through the twenty years after it"
 steamAppId: 5536770
 screenshots:
   - src: ../../assets/projects/hero-maker/01-planning.png
