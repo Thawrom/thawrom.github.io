@@ -2,6 +2,7 @@
 title: "Arthur's Court: how doomed was Camelot, really?"
 date: 2026-12-27
 summary: A weekend experiment with the Arthurian legends, and a wizard Merlin didn't see coming.
+project: arthurs-court
 cover: ../../assets/devlog/arthurs-court/cover.webp
 coverAlt: The title screen of Arthur's Court, with an empty Round Table lit by one candle.
 ---

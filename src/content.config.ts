@@ -32,6 +32,8 @@ const projects = defineCollection({
       facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
       // preview: a short, silent clip that plays when someone hovers the project's card on the home page.
       trailer: z.object({ src: z.string(), poster: z.string(), preview: z.string().optional() }).optional(),
+      // The same hover clip, for a project that doesn't have a trailer yet.
+      preview: z.string().optional(),
       play: z
         .object({
           src: z.string(),

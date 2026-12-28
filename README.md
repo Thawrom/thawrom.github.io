@@ -35,7 +35,7 @@ npm run build    # writes dist/
 4. Optional: a trailer in `public/media/` (`trailer:`), or a web build in `public/play/<slug>/` (`play:`).
    A web build also puts a "Play it here" button on the project's home page card.
 5. Optional: a short, silent clip that plays when someone hovers the card on the home page
-   (`preview:` under `trailer:`). Cut one from the trailer with ffmpeg, e.g. 14 seconds from 1:02:
+   (`preview:` under `trailer:`, or on its own if there's no trailer yet). Cut one from the trailer with ffmpeg, e.g. 14 seconds from 1:02:
    ```
    ffmpeg -ss 62 -t 14 -i public/media/<slug>-trailer.mp4 -an -vf "scale=720:-2,fps=24" -c:v libx264 -crf 27 -pix_fmt yuv420p -movflags +faststart public/media/<slug>-preview.mp4
    ```
