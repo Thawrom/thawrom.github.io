@@ -14,6 +14,13 @@
   color-scheme: dark;
 }
 
+/* On wide screens, the empty left of the banner goes behind the logo. */
+@media (min-width: 861px) {
+  .theme-hero-maker {
+    --hero-focus: 28% 30%;
+  }
+}
+
 .theme-hero-maker .prose h2,
 .theme-hero-maker .section-title {
   color: var(--accent);
